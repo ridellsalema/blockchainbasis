@@ -1,0 +1,7 @@
+*.class
+.DS_Store
+.project
+.classpath
+.settings/
+bin/
+# We keep /lib because it's a simple tutorial project without a build tool

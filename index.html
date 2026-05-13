@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FirstChain Explorer</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --text-color: #f8fafc;
+            --muted-text: #94a3b8;
+            --border-glow: rgba(56, 189, 248, 0.3);
+        }
+
+        body {
+            font-family: 'Helvetica', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: #38bdf8;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            color: var(--muted-text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        #blockchain-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .block-card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .block-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--border-glow);
+        }
+
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        .block-number {
+            font-weight: bold;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .block-time {
+            font-size: 0.8rem;
+            color: var(--muted-text);
+        }
+
+        .field {
+            margin-bottom: 0.8rem;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            color: var(--muted-text);
+            text-transform: uppercase;
+            margin-bottom: 0.2rem;
+        }
+
+        .value {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.4rem;
+            border-radius: 4px;
+        }
+
+        .hash-value {
+            color: #fbbf24;
+        }
+
+        .data-value {
+            color: #f8fafc;
+            font-family: inherit;
+            font-style: italic;
+        }
+
+        .nonce-value {
+            color: #f472b6;
+        }
+
+        .arrow {
+            text-align: center;
+            color: var(--muted-text);
+            font-size: 1.5rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading {
+            text-align: center;
+            margin-top: 5rem;
+            font-style: italic;
+            color: var(--muted-text);
+        }
+
+        .mining-controls {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 1px solid var(--accent-color);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.1);
+        }
+
+        #block-data {
+            padding: 0.8rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        #block-data:focus {
+            border-color: var(--accent-color);
+        }
+
+        #mine-button {
+            padding: 0.8rem;
+            border-radius: 6px;
+            border: none;
+            background: var(--accent-color);
+            color: var(--bg-color);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.1s;
+        }
+
+        #mine-button:active {
+            transform: scale(0.98);
+        }
+
+        .error {
+            color: #ef4444;
+            text-align: center;
+            padding: 2rem;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>FirstChain Explorer</h1>
+        <div class="status">
+            <div class="dot"></div>
+            Connected to Java Backend (Port 8080)
+        </div>
+    </header>
+
+    <div class="mining-controls">
+        <input type="text" id="block-data" placeholder="Enter block data (e.g. Transaction #102)...">
+        <button id="mine-button" onclick="mineNewBlock()">Mine New Block</button>
+        <div id="mining-status" style="display: none; margin-top: 1rem; color: var(--accent-color); font-weight: bold;">
+            ⛓️ Mining in progress... please wait.
+        </div>
+    </div>
+
+    <div id="blockchain-container">
+        <div class="loading">Fetching data from your blockchain...</div>
+    </div>
+
+    <script>
+        async function mineNewBlock() {
+            const dataInput = document.getElementById('block-data');
+            const button = document.getElementById('mine-button');
+            const status = document.getElementById('mining-status');
+            
+            const data = dataInput.value.trim() || "New User Block";
+            
+            // UI Feedback
+            button.disabled = true;
+            button.style.opacity = '0.5';
+            status.style.display = 'block';
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/mine', {
+                    method: 'POST',
+                    body: data
+                });
+                
+                if (response.ok) {
+                    dataInput.value = '';
+                    await fetchBlockchain(); // Refresh immediately
+                } else {
+                    alert('Mining failed on server.');
+                }
+            } catch (err) {
+                alert('Error connecting to backend: ' + err.message);
+            } finally {
+                button.disabled = false;
+                button.style.opacity = '1';
+                status.style.display = 'none';
+            }
+        }
+
+        async function fetchBlockchain() {
+            const container = document.getElementById('blockchain-container');
+            try {
+                const response = await fetch('http://localhost:8080/api/blockchain');
+                if (!response.ok) throw new Error('Backend not responding');
+
+                const data = await response.json();
+                renderBlockchain(data);
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="error">
+                        <h3>Oops! Can't reach the Chef.</h3>
+                        <p>Make sure your Java program (FirstChain) is running in the background!</p>
+                        <code>${err.message}</code>
+                    </div>
+                `;
+            }
+        }
+
+        function renderBlockchain(blocks) {
+            const container = document.getElementById('blockchain-container');
+            container.innerHTML = '';
+
+            blocks.forEach((block, index) => {
+                const card = document.createElement('div');
+                card.className = 'block-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+
+                const date = new Date(block.timeStamp).toLocaleString();
+
+                card.innerHTML = `
+                    <div class="block-header">
+                        <span class="block-number">Block #${index}</span>
+                        <span class="block-time">${date}</span>
+                    </div>
+                    <div class="field">
+                        <div class="label">Data Message</div>
+                        <div class="value data-value">"${block.data}"</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">Previous Hash</div>
+                        <div class="value">${block.previousHash}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">Block Hash</div>
+                        <div class="value hash-value">${block.hash}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">Mining Proof (Nonce)</div>
+                        <div class="value nonce-value">${block.nonce}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+
+                if (index < blocks.length - 1) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'arrow';
+                    arrow.innerHTML = '↓';
+                    container.appendChild(arrow);
+                }
+            });
+        }
+
+        // Fetch immediately and then poll every 5 seconds
+        fetchBlockchain();
+        setInterval(fetchBlockchain, 5000);
+    </script>
+</body>
+
+</html>
